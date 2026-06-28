@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volunteer Shift Board</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Courier New', monospace;
+            background: #0f0f0f;
+            color: #e0e0e0;
+            padding: 2rem;
+            max-width: 800px;
+            margin: auto;
+        }
+        h1 { color: #4ade80; margin-bottom: 1rem; }
+        .card {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .card h2 { color: #facc15; }
+        .card .meta { color: #888; font-size: 0.9rem; margin: 0.5rem 0; }
+        .card .actions { display: flex; gap: 1rem; margin-top: 0.5rem; }
+        a { color: #60a5fa; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .btn {
+            background: #2563eb;
+            color: #fff;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .btn:hover { background: #1d4ed8; }
+        .nav { display: flex; gap: 1rem; margin-bottom: 2rem; }
+        .flash { background: #2d3748; padding: 0.75rem; border-radius: 4px; margin-bottom: 1rem; }
+        .leaderboard { margin-top: 2rem; }
+        .leaderboard table { width: 100%; border-collapse: collapse; }
+        .leaderboard th, .leaderboard td { border-bottom: 1px solid #333; padding: 0.5rem; text-align: left; }
+        .leaderboard th { color: #4ade80; }
+        .inline-form { display: inline; }
+    </style>
+</head>
+<body>
+    <div class="nav">
+        <a href="/">Home</a>
+        {% if session.user_id %}
+            <a href="/post_shift">Post Shift</a>
+            <a href="/my_shifts">My Shifts</a>
+            <a href="/logout">Logout ({{ session.username }})</a>
+        {% else %}
+            <a href="/login">Login</a>
+            <a href="/register">Register</a>
+        {% endif %}
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="flash">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <h1>Volunteer Shift Board</h1>
+
+    <div class="card">
+        <h2>Leaderboard — Top Volunteers</h2>
+        {% if leaderboard %}
+            <table>
+                <tr><th>#</th><th>User</th><th>Hours</th><th>Shifts</th></tr>
+                {% for entry in leaderboard %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ entry.username }}</td>
+                    <td>{{ entry.total_hours }}</td>
+                    <td>{{ entry.shifts_done }}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        {% else %}
+            <p>No volunteers yet — be the first!</p>
+        {% endif %}
+    </div>
+
+    <h2>Open Shifts</h2>
+    {% if shifts %}
+        {% for shift in shifts %}
+        <div class="card">
+            <h2><a href="/shift/{{ shift.id }}">{{ shift.title }}</a></h2>
+            <div class="meta">
+                <strong>{{ shift.nonprofit }}</strong> &middot;
+                {{ shift.date }} at {{ shift.time }} &middot;
+                Posted by {{ shift.poster_name }}
+            </div>
+            <p>{{ shift.description[:200] }}{% if shift.description|length > 200 %}...{% endif %}</p>
+            <div class="actions">
+                <span>👍 {{ shift.reaction_count }}</span>
+                <span>💬 {{ shift.comment_count }}</span>
+                <span>👥 {{ shift.signup_count }} signed up</span>
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p>No shifts posted yet. <a href="/post_shift">Post one!</a></p>
+    {% endif %}
+</body>
+</html>
