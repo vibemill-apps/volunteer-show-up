@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ shift.title }} — Volunteer Shift Board</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Courier New', monospace;
+            background: #0f0f0f;
+            color: #e0e0e0;
+            padding: 2rem;
+            max-width: 800px;
+            margin: auto;
+        }
+        h1 { color: #4ade80; }
+        .card {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .btn {
+            background: #2563eb;
+            color: #fff;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .btn-sm { padding: 0.25rem 0.5rem; font-size: 0.8rem; }
+        a { color: #60a5fa; text-decoration: none; }
+        .meta { color: #888; font-size: 0.9rem; margin: 0.5rem 0; }
+        .comment { margin-left: 1.5rem; border-left: 2px solid #333; padding-left: 1rem; margin-top: 1rem; }
+        .comment .author { color: #facc15; }
+        .comment .time { color: #666; font-size: 0.8rem; }
+        .reactions { display: flex; gap: 0.5rem; margin: 1rem 0; }
+        .reaction-btn { background: #2d3748; padding: 0.25rem 0.5rem; border-radius: 4px; cursor: pointer; border: none; color: white; }
+        .nav { display: flex; gap: 1rem; margin-bottom: 2rem; }
+        .flash { background: #2d3748; padding: 0.75rem; border-radius: 4px; margin-bottom: 1rem; }
+        textarea { width: 100%; background: #1a1a1a; color: #e0e0e0; border: 1px solid #333; padding: 0.5rem; font-family: inherit; }
+    </style>
+</head>
+<body>
+    <div class="nav">
+        <a href="/">Home</a>
+        {% if session.user_id %}
+            <a href="/logout">Logout ({{ session.username }})</a>
+        {% else %}
+            <a href="/login">Login</a>
+            <a href="/register">Register</a>
+        {% endif %}
+    </div>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="flash">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="card">
+        <h1>{{ shift.title }}</h1>
+        <div class="meta">
+            <strong>{{ shift.nonprofit }}</strong> &middot;
+            {{ shift.date }} at {{ shift.time }} &middot;
+            Posted by {{ shift.poster_name }}
+        </div>
+        <p>{{ shift.description }}</p>
+
+        <div class="reactions">
+            {% if session.user_id %}
+                <a href="/react/{{ shift.id }}/like" class="reaction-btn">👍 Like</a>
+                <a href="/react/{{ shift.id }}/heart" class="reaction-btn">❤️ Heart</a>
+                <a href="/react/{{ shift.id }}/applause" class="reaction-btn">👏 Applause</a>
+            {% endif %}
+        </div>
+        <p>
+            {% for r in reactions %}
+                {{ r.reaction_type }}: {{ r.cnt }} &nbsp;
+            {% endfor %}
+        </p>
+
+        {% if session.user_id %}
+            {% if not signed_up %}
+                <a href="/signup/{{ shift.id }}" class="btn">Sign Up for This Shift</a>
+            {% else %}
+                <p>You are signed up!</p>
+                <a href="/checkin/{{ shift.id }}" class="btn">Check In (Simulate)</a>
+            {% endif %}
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h2>Comments</h2>
+        {% if session.user_id %}
+        <form action="/comment/{{ shift.id }}" method="POST" style="margin-bottom: 1rem;">
+            <textarea name="content" rows="3" placeholder="Add a comment..." required></textarea>
+            <button type="submit" class="btn">Post Comment</button>
+        </form>
+        {% endif %}
+
+        {% if comments %}
+            {% for item in comments %}
+                {% set c = item.comment %}
+                <div class="comment">
+                    <div class="author">{{ c.author_name }}</div>
+                    <div class="time">{{ c.created_at }}</div>
+                    <p>{{ c.content }}</p>
+                    {% if session.user_id %}
+                    <form action="/comment/{{ shift.id }}" method="POST" style="margin-top: 0.5rem;">
+                        <input type="hidden" name="parent_id" value="{{ c.id }}">
+                        <textarea name="content" rows="2" placeholder="Reply..." required style="width: 100%;"></textarea>
+                        <button type="submit" class="btn btn-sm">Reply</button>
+                    </form>
+                    {% endif %}
+                    {% if item.replies %}
+                        {% for reply in item.replies %}
+                        <div class="comment" style="margin-left: 2rem;">
+                            <div class="author">{{ reply.author_name }}</div>
+                            <div class="time">{{ reply.created_at }}</div>
+                            <p>{{ reply.content }}</p>
+                        </div>
+                        {% endfor %}
+                    {% endif %}
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>No comments yet.</p>
+        {% endif %}
+    </div>
+
+    <a href="/">⬅ Back to feed</a>
+</body>
+</html>
+<!-- fix later -->
