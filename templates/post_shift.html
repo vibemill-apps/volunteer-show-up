@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Post a Shift</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Courier New', monospace;
+            background: #0f0f0f;
+            color: #e0e0e0;
+            padding: 2rem;
+            max-width: 600px;
+            margin: auto;
+        }
+        h1 { color: #4ade80; }
+        label { display: block; margin-top: 1rem; }
+        input, textarea {
+            width: 100%;
+            padding: 0.5rem;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            color: #e0e0e0;
+            font-family: inherit;
+            margin-top: 0.25rem;
+        }
+        .btn {
+            background: #2563eb;
+            color: #fff;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 1rem;
+            font-family: inherit;
+        }
+        a { color: #60a5fa; }
+        .flash { background: #2d3748; padding: 0.75rem; border-radius: 4px; margin-bottom: 1rem; }
+    </style>
+</head>
+<body>
+    <a href="/">⬅ Back to feed</a>
+    <h1>Post a New Volunteer Shift</h1>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="flash">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <form method="POST">
+        <label>Title</label>
+        <input type="text" name="title" required>
+        
+        <label>Nonprofit Name</label>
+        <input type="text" name="nonprofit" required>
+        
+        <label>Description</label>
+        <textarea name="description" rows="5" required></textarea>
+        
+        <label>Date</label>
+        <input type="date" name="date" required>
+        
+        <label>Time</label>
+        <input type="time" name="time" required>
+        
+        <button type="submit" class="btn">Post Shift</button>
+    </form>
+</body>
+</html>
